@@ -1,56 +1,67 @@
----====== delay mechanism ======---
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
----====== execute the sound ======---
-local s=Instance.new("Sound",workspace) s.Name="GitTrack" writefile("g.mp3",game:HttpGet("https://github.com/firerygames055/doors-fragmented-mode-fixed/raw/refs/heads/main/calm%20doors%20unused%20soundstrack.mp3")) s.SoundId=getcustomasset("g.mp3") s.Volume=1 s.Looped=true s:Play()
----====== stop the sound after the door is opened ======---
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-local targetTrack = workspace:FindFirstChild("GitTrack"); if targetTrack then targetTrack:Stop() targetTrack:Destroy() end
+---====== new figure music ======---
+task.spawn(function()
+local replicatedStorage = game:GetService("ReplicatedStorage")
+local workspaceService = game:GetService("Workspace")
+
+-- 1. Custom GitHub Audio Loader
+local function getGitSoundID(url, fileName)
+	local fullName = "customObject_Sound_" .. tostring(fileName) .. ".mp3"
+	if not isfile(fullName) then
+		local ok, data = pcall(function()
+			return game:HttpGet(url)
+		end)
+		if ok and data then
+			writefile(fullName, data)
+		else
+			warn("[Figure Music] Failed to download audio: " .. tostring(url))
+			return nil
+		end
+	end
+	local assetFunc = getcustomasset or getsynasset
+	return assetFunc and assetFunc(fullName) or nil
+end
+
+-- 2. Preload Ping's Custom Figure Music Tracks
+local figureAmbienceId = getGitSoundID(
+	"https://github.com/firerygames055/doors-fragmented-mode-fixed/raw/refs/heads/main/calm%20doors%20unused%20soundstrack.mp3",
+	"NewFigure"
+)
+local figureStartId = getGitSoundID(
+	"https://github.com",
+	"NewFigureStart"
+)
+local figureEndId = getGitSoundID(
+	"https://github.com",
+	"NewFigureEnd"
+)
+
+-- 3. Apply Custom Sounds to Door 50's FigureSetup
+local function applyFigureMusic()
+	local room50 = workspaceService.CurrentRooms:FindFirstChild("50")
+	if not room50 then return end
+
+	local figureSetup = room50:WaitForChild("FigureSetup", 10)
+	if not figureSetup then return end
+
+	if figureAmbienceId and figureSetup:FindFirstChild("Ambience") then
+		figureSetup.Ambience.SoundId = figureAmbienceId
+	end
+	if figureStartId and figureSetup:FindFirstChild("AmbienceStart") then
+		figureSetup.AmbienceStart.SoundId = figureStartId
+	end
+	if figureEndId and figureSetup:FindFirstChild("AmbienceEnd") then
+		figureSetup.AmbienceEnd.SoundId = figureEndId
+	end
+end
+
+-- Check immediately if Room 50 is already loaded, and listen for Room 49 -> 50 transition
+if workspaceService.CurrentRooms:FindFirstChild("50") then
+	task.spawn(applyFigureMusic)
+end
+
+replicatedStorage.GameData.LatestRoom.Changed:Connect(function(roomNum)
+	if roomNum == 49 or roomNum == 50 then
+		task.spawn(applyFigureMusic)
+	end
+end)
+end)
